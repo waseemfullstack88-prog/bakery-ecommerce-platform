@@ -1,0 +1,28 @@
+// src/hooks/useNetworkStatus.js
+import { useState, useEffect } from 'react';
+import NetInfo from '@react-native-community/netinfo';
+
+export const useNetworkStatus = () => {
+  const [isConnected, setIsConnected] = useState(true);
+  const [isInternetReachable, setIsInternetReachable] = useState(true);
+
+  useEffect(() => {
+    // Initial fetch
+    NetInfo.fetch().then(state => {
+      setIsConnected(state.isConnected);
+      setIsInternetReachable(state.isInternetReachable);
+    });
+
+    // Subscription
+    const unsubscribe = NetInfo.addEventListener(state => {
+      setIsConnected(state.isConnected);
+      setIsInternetReachable(state.isInternetReachable);
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
+  return { isConnected, isInternetReachable };
+};
